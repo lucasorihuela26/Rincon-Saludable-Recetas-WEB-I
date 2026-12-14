@@ -1,0 +1,162 @@
+<section class="contenedor administracion" aria-labelledby="titulo-recetas-admin">
+  <a class="volver" routerLink="/recetas">← Volver a mis recetas</a>
+  <nav class="secciones-admin" aria-label="Administración">
+    <a class="boton secundario compacto" routerLink="/admin/categorias">Categorías</a>
+    <a class="boton secundario compacto" routerLink="/admin/usuarios">Usuarios</a>
+    <a class="boton compacto" routerLink="/admin/recetas" aria-current="page">Recetas</a>
+  </nav>
+  <p class="etiqueta">ORGANIZÁ EL RECETARIO</p>
+  <div class="encabezado">
+    <div>
+      <h1 id="titulo-recetas-admin">Administración de recetas</h1>
+      <p class="descripcion">Consultá y administrá las recetas de todos los usuarios.</p>
+    </div>
+    <button
+      class="boton secundario"
+      type="button"
+      (click)="cargar()"
+      [disabled]="ocupado() || edicion() !== null"
+    >
+      {{ cargando() ? 'Cargando…' : 'Actualizar' }}
+    </button>
+  </div>
+  @if (error()) {
+    <p class="mensaje error" role="alert">{{ error() }}</p>
+  }
+  @if (aviso()) {
+    <p class="mensaje informacion" role="status">{{ aviso() }}</p>
+  }
+  @if (cargando()) {
+    <p class="estado" role="status">Cargando recetas…</p>
+  } @else if (permitido() && lista()) {
+    @if (edicion(); as receta) {
+      <form
+        class="tarjeta editor"
+        #formulario="ngForm"
+        (ngSubmit)="guardar(formulario)"
+        novalidate
+        aria-labelledby="titulo-edicion"
+      >
+        <h2 id="titulo-edicion">Editar receta</h2>
+        <p class="autor">Autor: {{ receta.autor }} · {{ receta.autor_email }}</p>
+        <fieldset [disabled]="guardando()">
+          <label for="titulo-admin">Nombre de la receta</label>
+          <input
+            #tituloInput
+            id="titulo-admin"
+            name="titulo"
+            [(ngModel)]="datos.titulo"
+            required
+            maxlength="150"
+          />
+          <div class="fila">
+            <div>
+              <label for="minutos-admin">Tiempo de preparación (minutos)</label>
+              <input
+                id="minutos-admin"
+                name="minutos"
+                type="number"
+                [(ngModel)]="datos.minutos"
+                required
+                min="1"
+                max="4294967295"
+                step="1"
+                inputmode="numeric"
+              />
+            </div>
+            <div>
+              <label for="categoria-admin">Categoría (opcional)</label>
+              <select id="categoria-admin" name="categoria" [(ngModel)]="datos.id_categoria">
+                <option [ngValue]="null">Sin categoría</option>
+                @for (categoria of categorias(); track categoria.id) {
+                  <option [ngValue]="categoria.id">
+                    {{ categoria.nombre }}
+                  </option>
+                }
+              </select>
+            </div>
+          </div>
+          <label for="ingredientes-admin">Ingredientes</label>
+          <textarea
+            id="ingredientes-admin"
+            name="ingredientes"
+            [(ngModel)]="datos.ingredientes"
+            required
+            rows="5"
+          ></textarea>
+          <label for="preparacion-admin">Preparación</label>
+          <textarea
+            id="preparacion-admin"
+            name="preparacion"
+            [(ngModel)]="datos.preparacion"
+            required
+            rows="6"
+          ></textarea>
+          <div class="acciones">
+            <button class="boton" type="submit">
+              {{ guardando() ? 'Guardando…' : 'Guardar cambios' }}
+            </button>
+            <button class="boton secundario" type="button" (click)="cancelar()">Cancelar</button>
+          </div>
+        </fieldset>
+      </form>
+    }
+    <div class="tarjeta listado" [attr.aria-busy]="guardando() || eliminando() !== null">
+      <h2>
+        Recetas publicadas
+        <span class="cantidad">({{ recetas().length }})</span>
+      </h2>
+      <ul>
+        @for (receta of recetas(); track receta.id) {
+          <li>
+            <article class="receta" [attr.aria-labelledby]="'receta-admin-' + receta.id">
+              <div class="datos">
+                <h3 [id]="'receta-admin-' + receta.id">{{ receta.titulo }}</h3>
+                <p class="autor">
+                  {{ receta.autor }} · {{ receta.autor_email }}
+                  @if (receta.autor_activo === 0) {
+                    <span class="inactivo">(cuenta inactiva)</span>
+                  }
+                </p>
+                <p class="detalle">
+                  {{ receta.categoria || 'Sin categoría' }} · {{ receta.minutos }} min
+                </p>
+                <details>
+                  <summary>Ver receta</summary>
+                  <h4>Ingredientes</h4>
+                  <p class="texto-receta">{{ receta.ingredientes }}</p>
+                  <h4>Preparación</h4>
+                  <p class="texto-receta">{{ receta.preparacion }}</p>
+                </details>
+              </div>
+              <div class="acciones-fila">
+                <button
+                  class="boton secundario compacto"
+                  type="button"
+                  (click)="editar(receta)"
+                  [disabled]="ocupado() || edicion() !== null"
+                  [attr.aria-label]="'Editar receta ' + receta.titulo"
+                >
+                  Editar
+                </button>
+                <button
+                  class="boton peligro compacto"
+                  type="button"
+                  (click)="eliminar(receta)"
+                  [disabled]="ocupado() || edicion() !== null"
+                  [attr.aria-label]="'Eliminar receta ' + receta.titulo"
+                >
+                  {{ eliminando() === receta.id ? 'Eliminando…' : 'Eliminar' }}
+                </button>
+              </div>
+            </article>
+          </li>
+        } @empty {
+          <li>Todavía no hay recetas publicadas.</li>
+        }
+      </ul>
+    </div>
+  } @else if (permitido()) {
+    <button class="boton secundario" type="button" (click)="cargar()">Reintentar</button>
+  }
+</section>

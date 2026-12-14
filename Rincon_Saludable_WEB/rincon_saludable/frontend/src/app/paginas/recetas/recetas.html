@@ -1,0 +1,118 @@
+<section class="recetario contenedor" aria-labelledby="titulo-recetas">
+  <div class="encabezado">
+    <div>
+      <p class="etiqueta">TU COCINA, TUS IDEAS</p>
+      <h1 id="titulo-recetas">Mis recetas</h1>
+      <p class="descripcion">Tus sabores favoritos, guardados en un solo lugar.</p>
+    </div>
+    <div class="acciones-lista">
+      <a class="boton" routerLink="/recetas/nueva">Nueva receta</a>
+      <button
+        type="button"
+        class="boton secundario"
+        (click)="cargar()"
+        [disabled]="cargando() || eliminando() !== null"
+      >
+        {{ cargando() ? 'Cargando…' : 'Actualizar' }}
+      </button>
+    </div>
+  </div>
+  @if (recetario.aviso()) {
+    <p class="mensaje informacion" role="status">{{ recetario.aviso() }}</p>
+  }
+  @if (errorAccion()) {
+    <p class="mensaje error" role="alert">{{ errorAccion() }}</p>
+  }
+  @if (error()) {
+    <div class="mensaje error" role="alert">
+      {{ error() }} Podés volver a intentar con el botón Actualizar.
+    </div>
+  }
+  @if (cargando()) {
+    <p class="estado" role="status">Buscando tus recetas…</p>
+  } @else if (!error()) {
+    @if (recetas().length > 0) {
+      <div class="herramientas">
+        <div class="buscador">
+          <label for="buscar">Buscar en mis recetas</label
+          ><input
+            id="buscar"
+            type="search"
+            placeholder="Título, ingredientes o categoría"
+            [ngModel]="busqueda()"
+            (ngModelChange)="busqueda.set($event)"
+          />
+        </div>
+        <p class="cantidad" aria-live="polite">
+          {{ visibles().length }}
+          {{ visibles().length === 1 ? 'receta' : 'recetas' }}
+        </p>
+      </div>
+      <div class="grilla">
+        @for (receta of visibles(); track receta.id) {
+          <article class="tarjeta receta">
+            @if (receta.imagen && !fotosFallidas().has(receta.id)) {
+              <img
+                class="foto"
+                [src]="imagen(receta)"
+                [alt]="receta.titulo"
+                loading="lazy"
+                (error)="ocultarFoto(receta.id)"
+              />
+            } @else {
+              <div class="sin-foto" aria-hidden="true">
+                <span>Del recetario a tu mesa</span>
+              </div>
+            }
+            <div class="cuerpo">
+              <div class="datos">
+                <span class="categoria">{{ receta.categoria || 'Sin categoría' }}</span><span
+                  >{{ receta.minutos }} min</span
+                >
+              </div>
+              <h2>{{ receta.titulo }}</h2>
+              <details>
+                <summary>Ver receta</summary>
+                <h3>Ingredientes</h3>
+                <p class="texto-receta">{{ receta.ingredientes }}</p>
+                <h3>Preparación</h3>
+                <p class="texto-receta">{{ receta.preparacion }}</p>
+              </details>
+              <div class="acciones-receta">
+                <a
+                  class="boton secundario compacto"
+                  [routerLink]="['/recetas', receta.id, 'compartir']"
+                  >Compartir</a
+                >
+                <a
+                  class="boton secundario compacto"
+                  [routerLink]="['/recetas', receta.id, 'editar']"
+                  [attr.aria-label]="'Editar ' + receta.titulo"
+                  >Editar</a
+                >
+                <button
+                  class="boton peligro compacto"
+                  type="button"
+                  (click)="eliminar(receta)"
+                  [disabled]="eliminando() !== null"
+                  [attr.aria-label]="'Eliminar ' + receta.titulo"
+                >
+                  {{ eliminando() === receta.id ? 'Eliminando…' : 'Eliminar' }}
+                </button>
+              </div>
+            </div>
+          </article>
+        } @empty {
+          <p class="estado sin-resultados">No encontramos recetas con esa búsqueda.</p>
+        }
+      </div>
+    } @else {
+      <div class="tarjeta vacio">
+        <span class="simbolo" aria-hidden="true">✧</span>
+        <h2>Tu recetario empieza acá</h2>
+        <p>Todavía no tenés recetas guardadas en esta cuenta.</p>
+        <a class="boton" routerLink="/recetas/nueva">Crear mi primera receta</a>
+      </div>
+    }
+  }
+</section>

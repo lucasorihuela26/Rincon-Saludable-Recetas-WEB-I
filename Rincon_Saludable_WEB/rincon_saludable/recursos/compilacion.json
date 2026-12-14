@@ -1,0 +1,10 @@
+{
+  "versiones": {
+    "@angular/core": "22.3.0",
+    "@angular/compiler": "22.3.0",
+    "@angular/cli": "22.3.0",
+    "@angular/build": "22.3.0",
+    "typescript": "6.0.3"
+  },
+  "lockSha256": "40e6eb5c170cacf226f2a01a24d2276a5caed0482f1a28bebc0fa2349dcfd1ac"
+}

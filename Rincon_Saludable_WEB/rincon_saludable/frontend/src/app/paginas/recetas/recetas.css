@@ -1,0 +1,202 @@
+.recetario {
+  padding-block: 45px 65px;
+}
+.encabezado {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+}
+h1 {
+  font-family: Georgia, serif;
+  font-size: 44px;
+  font-weight: 500;
+  letter-spacing: -1px;
+  color: var(--verde);
+  margin: 12px 0;
+}
+.descripcion {
+  color: var(--suave);
+  font-size: 14px;
+}
+.acciones-lista,
+.acciones-receta {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.acciones-lista {
+  justify-content: flex-end;
+}
+.acciones-receta {
+  border-top: 1px solid var(--borde);
+  padding-top: 20px;
+  margin-top: 22px;
+}
+.herramientas {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 20px;
+  margin: 30px 0 25px;
+  padding-top: 24px;
+  border-top: 1px solid var(--borde);
+}
+.buscador {
+  max-width: 400px;
+  width: 100%;
+}
+.buscador label {
+  margin: 0 0 9px;
+  font-size: 12px;
+}
+.buscador input {
+  background: var(--papel);
+}
+.cantidad {
+  font-size: 13px;
+  color: var(--suave);
+  white-space: nowrap;
+  margin-bottom: 14px;
+}
+.grilla {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: start;
+  gap: 24px;
+}
+.receta {
+  overflow: hidden;
+}
+.foto,
+.sin-foto {
+  display: block;
+  width: 100%;
+  height: 210px;
+  object-fit: cover;
+}
+.sin-foto {
+  display: grid;
+  place-items: center;
+  background: linear-gradient(135deg, #e3eacd, #f4edda);
+  color: var(--verde);
+  padding: 20px;
+  text-align: center;
+}
+.sin-foto span {
+  font:
+    italic 23px Georgia,
+    serif;
+  max-width: 160px;
+  line-height: 1.4;
+}
+.cuerpo {
+  padding: 23px;
+}
+.datos {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 11px;
+  color: var(--suave);
+}
+.categoria {
+  background: var(--verde-claro);
+  border-radius: 20px;
+  padding: 6px 10px;
+  color: var(--verde);
+  overflow-wrap: anywhere;
+}
+.receta h2 {
+  font:
+    500 25px/1.2 Georgia,
+    serif;
+  color: var(--verde);
+  overflow-wrap: anywhere;
+  margin: 19px 0 23px;
+}
+summary {
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--verde);
+  padding-bottom: 3px;
+}
+details[open] summary {
+  margin-bottom: 21px;
+}
+h3 {
+  font-size: 13px;
+  margin: 22px 0 9px;
+}
+.texto-receta {
+  font-size: 14px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  line-height: 1.7;
+  color: var(--suave);
+  margin-bottom: 0;
+}
+.estado {
+  padding: 40px 0;
+  color: var(--suave);
+  text-align: center;
+}
+.sin-resultados {
+  grid-column: 1/-1;
+}
+.vacio {
+  margin-top: 32px;
+  padding: 50px 24px;
+  text-align: center;
+}
+.simbolo {
+  color: var(--verde);
+  font-size: 42px;
+}
+.vacio h2 {
+  font:
+    500 28px Georgia,
+    serif;
+  color: var(--verde);
+}
+.vacio p {
+  font-size: 14px;
+  color: var(--suave);
+}
+@media (max-width: 950px) {
+  .grilla {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 600px) {
+  .recetario {
+    padding-block: 30px 40px;
+  }
+  .encabezado {
+    align-items: start;
+    flex-direction: column;
+    gap: 15px;
+  }
+  .encabezado .boton {
+    font-size: 12px;
+    padding: 10px 13px;
+  }
+  h1 {
+    font-size: 36px;
+  }
+  .grilla {
+    grid-template-columns: 1fr;
+  }
+  .herramientas {
+    gap: 12px;
+  }
+  .foto,
+  .sin-foto {
+    height: 235px;
+  }
+  .descripcion {
+    line-height: 1.6;
+  }
+}

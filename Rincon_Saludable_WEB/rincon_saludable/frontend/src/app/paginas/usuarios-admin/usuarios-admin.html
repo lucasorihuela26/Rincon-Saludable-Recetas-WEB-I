@@ -1,0 +1,225 @@
+<section class="contenedor administracion" aria-labelledby="titulo-usuarios">
+  <a class="volver" routerLink="/recetas">← Volver a mis recetas</a>
+  <nav class="secciones-admin" aria-label="Administración">
+    <a class="boton secundario compacto" routerLink="/admin/categorias">Categorías</a>
+    <a class="boton compacto" routerLink="/admin/usuarios" aria-current="page">Usuarios</a>
+    <a class="boton secundario compacto" routerLink="/admin/recetas">Recetas</a>
+  </nav>
+  <p class="etiqueta">ORGANIZÁ EL RECETARIO</p>
+  <div class="encabezado">
+    <div>
+      <h1 id="titulo-usuarios">Administración de usuarios</h1>
+      <p class="descripcion">Consultá las cuentas registradas y administrá su acceso.</p>
+    </div>
+    <div class="acciones-cabecera">
+      @if (permitido() && lista()) {
+        <button
+          class="boton"
+          type="button"
+          (click)="nuevo()"
+          [disabled]="ocupado() || editorAbierto()"
+        >
+          Nuevo usuario
+        </button>
+      }
+      <button
+        class="boton secundario"
+        type="button"
+        (click)="cargar()"
+        [disabled]="ocupado() || editorAbierto()"
+      >
+        {{ cargando() ? 'Cargando…' : 'Actualizar' }}
+      </button>
+    </div>
+  </div>
+  @if (error()) {
+    <p class="mensaje error" role="alert">{{ error() }}</p>
+  }
+  @if (aviso()) {
+    <p class="mensaje informacion" role="status">{{ aviso() }}</p>
+  }
+  @if (cargando()) {
+    <p class="estado" role="status">Cargando usuarios…</p>
+  } @else if (permitido() && lista()) {
+    @if (editorAbierto()) {
+      <form
+        class="tarjeta editor"
+        #formulario="ngForm"
+        (ngSubmit)="guardar(formulario)"
+        novalidate
+        aria-labelledby="titulo-editor-usuario"
+      >
+        <h2 id="titulo-editor-usuario">
+          {{ idEdicion() === null ? 'Nuevo usuario' : 'Editar usuario' }}
+        </h2>
+        <fieldset [disabled]="guardando()">
+          <div class="fila">
+            <div>
+              <label for="nombre-usuario">Nombre</label>
+              <input
+                #nombreInput
+                id="nombre-usuario"
+                name="nombre"
+                [(ngModel)]="datos.nombre"
+                required
+                maxlength="100"
+                autocomplete="off"
+              />
+            </div>
+            <div>
+              <label for="email-usuario">Correo electrónico</label>
+              <input
+                id="email-usuario"
+                name="email"
+                type="email"
+                email
+                [(ngModel)]="datos.email"
+                required
+                maxlength="190"
+                autocomplete="off"
+              />
+            </div>
+          </div>
+          <div class="fila">
+            <div>
+              <label for="rol-usuario">Rol</label>
+              <select
+                id="rol-usuario"
+                name="rol"
+                [(ngModel)]="datos.rol"
+                [disabled]="cuentaPropia()"
+              >
+                <option value="usuario">Usuario</option>
+                <option value="administrador">Administrador</option>
+              </select>
+            </div>
+            <div>
+              <label for="estado-usuario">Estado</label>
+              <select
+                id="estado-usuario"
+                name="activo"
+                [(ngModel)]="datos.activo"
+                [disabled]="cuentaPropia()"
+              >
+                <option [ngValue]="1">Activo</option>
+                <option [ngValue]="0">Inactivo</option>
+              </select>
+            </div>
+          </div>
+          @if (cuentaPropia()) {
+            <p class="ayuda">
+              Tu cuenta debe conservar el rol de administrador y permanecer activa.
+            </p>
+          }
+          <label for="clave-usuario">{{
+            idEdicion() === null ? 'Contraseña' : 'Nueva contraseña (opcional)'
+          }}</label>
+          <input
+            id="clave-usuario"
+            name="clave"
+            type="password"
+            [(ngModel)]="datos.clave"
+            [required]="idEdicion() === null"
+            minlength="8"
+            maxlength="72"
+            autocomplete="new-password"
+            aria-describedby="ayuda-clave-usuario"
+          />
+          <p class="ayuda" id="ayuda-clave-usuario">
+            {{
+              idEdicion() === null
+                ? 'Usá una contraseña de al menos 8 caracteres.'
+                : 'Dejala vacía para conservar la contraseña actual.'
+            }}
+          </p>
+          <div class="acciones-editor">
+            <button class="boton" type="submit">
+              {{
+                guardando()
+                  ? 'Guardando…'
+                  : idEdicion() === null
+                    ? 'Crear usuario'
+                    : 'Guardar cambios'
+              }}
+            </button>
+            <button class="boton secundario" type="button" (click)="cancelar()">Cancelar</button>
+          </div>
+        </fieldset>
+      </form>
+    }
+    <div class="tarjeta listado" [attr.aria-busy]="procesando() !== null || guardando()">
+      <h2>
+        Usuarios registrados
+        <span class="cantidad">({{ usuarios().length }})</span>
+      </h2>
+      <p class="descripcion">
+        Tu propia cuenta conserva el acceso de administrador y permanece activa.
+      </p>
+      <ul>
+        @for (usuario of usuarios(); track usuario.id) {
+          <li>
+            <div class="datos">
+              <h3>
+                {{ usuario.nombre }}
+                @if (usuario.id === administradorId()) {
+                  <span class="propia">Tu cuenta</span>
+                }
+              </h3>
+              <p class="email">{{ usuario.email }}</p>
+              <p class="detalle">
+                {{ usuario.rol === 'administrador' ? 'Administrador' : 'Usuario' }}
+                · {{ usuario.recetas }}
+                {{ usuario.recetas === 1 ? 'receta' : 'recetas' }}
+              </p>
+              <span class="estado-cuenta" [class.inactivo]="usuario.activo === 0">{{
+                usuario.activo === 1 ? 'Activo' : 'Inactivo'
+              }}</span>
+            </div>
+            <div class="acciones-fila">
+              <button
+                type="button"
+                class="boton secundario compacto"
+                [attr.aria-label]="'Editar usuario ' + usuario.email"
+                [disabled]="ocupado() || editorAbierto()"
+                (click)="editar(usuario)"
+              >
+                Editar
+              </button>
+              <button
+                type="button"
+                class="boton secundario compacto"
+                [attr.aria-label]="
+                  (usuario.activo === 1 ? 'Desactivar usuario ' : 'Activar usuario ') +
+                  usuario.email
+                "
+                [disabled]="ocupado() || editorAbierto() || usuario.id === administradorId()"
+                (click)="cambiarEstado(usuario)"
+              >
+                {{
+                  procesando() === usuario.id
+                    ? 'Procesando…'
+                    : usuario.activo === 1
+                      ? 'Desactivar'
+                      : 'Activar'
+                }}
+              </button>
+              <button
+                type="button"
+                class="boton peligro compacto"
+                [attr.aria-label]="'Eliminar usuario ' + usuario.email"
+                [disabled]="ocupado() || editorAbierto() || usuario.id === administradorId()"
+                (click)="eliminar(usuario)"
+              >
+                Eliminar
+              </button>
+            </div>
+          </li>
+        } @empty {
+          <li>Todavía no hay usuarios registrados.</li>
+        }
+      </ul>
+    </div>
+  } @else if (permitido()) {
+    <button class="boton secundario" type="button" (click)="cargar()">Reintentar</button>
+  }
+</section>

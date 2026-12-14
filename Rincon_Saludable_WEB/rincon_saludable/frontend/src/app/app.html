@@ -1,0 +1,112 @@
+<a class="saltar" href="#contenido" (click)="irAlContenido($event)">Ir al contenido</a>
+<header class="cabecera">
+  <div class="barra contenedor">
+    <a
+      class="marca"
+      [routerLink]="sesion.usuario() ? '/recetas' : '/ingresar'"
+      aria-label="Rincón Saludable, inicio"
+    >
+      <span class="emblema" aria-hidden="true">
+        <svg viewBox="0 0 32 32" fill="none">
+          <path d="M25 6C12 4 5 10 8 19c8 6 18 0 17-13Z" fill="currentColor" />
+          <path d="M6 27 21 12" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" />
+        </svg>
+      </span>
+      <span>Rincón Saludable<small>Recetas para compartir</small></span>
+    </a>
+    <nav aria-label="Navegación principal">
+      @if (sesion.usuario(); as usuario) {
+        <div class="enlaces">
+          <a
+            class="enlace-nav"
+            routerLink="/recetas"
+            routerLinkActive="actual"
+            ariaCurrentWhenActive="page"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M5 4h14v16H5zM8 4v16M12 8h4M12 12h4" />
+            </svg>
+            <span>Mis recetas</span>
+          </a>
+          <a
+            class="enlace-nav"
+            routerLink="/recibidas"
+            routerLinkActive="actual"
+            ariaCurrentWhenActive="page"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="9" cy="8" r="3" />
+              <path d="M3 20v-2a6 6 0 0 1 12 0v2M17 5a3 3 0 0 1 0 6M18 14a5 5 0 0 1 3 4v2" />
+            </svg>
+            <span>Compartidas conmigo</span>
+          </a>
+          @if (usuario.rol === 'administrador') {
+            <a
+              class="enlace-nav"
+              routerLink="/admin"
+              routerLinkActive="actual"
+              ariaCurrentWhenActive="page"
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="m12 3 8 3v6c0 4-4 7-8 9-4-2-8-5-8-9V6zM8 12l3 3 5-6" />
+              </svg>
+              <span>Administración</span>
+            </a>
+          }
+        </div>
+        <div class="sesion-usuario">
+          <a
+            class="cuenta"
+            routerLink="/perfil"
+            routerLinkActive="perfil-actual"
+            ariaCurrentWhenActive="page"
+            aria-label="Abrir mi perfil"
+          >
+            <span class="avatar" aria-hidden="true">
+              @if (usuario.foto && avatarFallido() !== usuario.foto) {
+                <img
+                  [src]="sesion.urlFotoPerfil()"
+                  alt=""
+                  (error)="avatarFallido.set(usuario.foto)"
+                />
+              } @else {
+                {{ usuario.nombre.trim().charAt(0).toUpperCase() }}
+              }
+            </span>
+            <span class="datos-cuenta">
+              <strong [title]="usuario.nombre">{{ usuario.nombre }}</strong>
+              <small
+                ><span>{{ usuario.rol === 'administrador' ? 'Administrador' : 'Usuario' }}</span
+                ><span class="acceso-perfil">Mi perfil</span></small
+              >
+            </span>
+          </a>
+          <button class="cerrar" type="button" (click)="cerrarSesion()" [disabled]="saliendo()">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M9 4H4v16h5M10 12h11M17 8l4 4-4 4" />
+            </svg>
+            <span>{{ saliendo() ? 'Saliendo…' : 'Cerrar sesión' }}</span>
+          </button>
+        </div>
+      } @else {
+        <a
+          class="enlace-nav"
+          routerLink="/ingresar"
+          routerLinkActive="actual"
+          ariaCurrentWhenActive="page"
+          >Ingresar</a
+        >
+        <a class="boton secundario compacto" routerLink="/registro" routerLinkActive="actual"
+          >Crear cuenta</a
+        >
+      }
+    </nav>
+  </div>
+</header>
+@if (error()) {
+  <p class="mensaje error contenedor" role="alert">{{ error() }}</p>
+}
+<main id="contenido" tabindex="-1"><router-outlet /></main>
+<footer class="pie contenedor">
+  Rincón Saludable <span>Un espacio para cocinar y compartir.</span>
+</footer>

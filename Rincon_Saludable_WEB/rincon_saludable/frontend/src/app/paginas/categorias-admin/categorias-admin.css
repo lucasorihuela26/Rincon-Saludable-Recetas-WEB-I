@@ -1,0 +1,129 @@
+.administracion {
+  padding-block: 35px 60px;
+}
+.secciones-admin {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 28px;
+}
+.volver {
+  display: inline-block;
+  margin-bottom: 28px;
+  text-decoration: none;
+  font-size: 13px;
+}
+.encabezado {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 28px;
+}
+h1 {
+  font:
+    500 39px Georgia,
+    serif;
+  color: var(--verde);
+  letter-spacing: -1px;
+  margin: 12px 0;
+}
+.descripcion {
+  font-size: 14px;
+  color: var(--suave);
+  line-height: 1.7;
+}
+.columnas {
+  display: grid;
+  grid-template-columns: minmax(260px, 0.8fr) minmax(0, 1.5fr);
+  gap: 26px;
+  align-items: start;
+}
+.editor,
+.listado {
+  padding: 26px;
+}
+h2 {
+  font:
+    500 25px Georgia,
+    serif;
+  color: var(--verde);
+  margin: 0 0 15px;
+}
+.cantidad {
+  font:
+    400 16px Arial,
+    sans-serif;
+  color: var(--suave);
+}
+.acciones {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 24px;
+}
+ul {
+  list-style: none;
+  padding: 0;
+  margin: 20px 0 0;
+}
+li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 18px 0;
+  border-top: 1px solid var(--borde);
+}
+.datos {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.datos strong {
+  font-size: 14px;
+}
+.datos small {
+  display: block;
+  color: var(--suave);
+  font-size: 12px;
+  margin-top: 6px;
+}
+.acciones-fila {
+  display: flex;
+  gap: 9px;
+  flex-shrink: 0;
+}
+.estado {
+  padding: 30px 0;
+  color: var(--suave);
+}
+@media (max-width: 800px) {
+  .columnas {
+    grid-template-columns: 1fr;
+  }
+  .encabezado {
+    align-items: start;
+    flex-direction: column;
+    gap: 10px;
+  }
+  h1 {
+    font-size: 34px;
+  }
+}
+@media (max-width: 500px) {
+  li {
+    align-items: start;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .editor,
+  .listado {
+    padding: 22px;
+  }
+  .acciones-fila {
+    width: 100%;
+  }
+  .acciones-fila > * {
+    flex: 1;
+  }
+}

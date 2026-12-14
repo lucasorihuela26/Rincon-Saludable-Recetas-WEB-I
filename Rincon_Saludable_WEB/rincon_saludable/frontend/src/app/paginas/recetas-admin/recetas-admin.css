@@ -1,0 +1,158 @@
+.administracion {
+  padding-block: 35px 60px;
+}
+.volver {
+  display: inline-block;
+  margin-bottom: 28px;
+  text-decoration: none;
+  font-size: 13px;
+}
+.secciones-admin {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 28px;
+}
+.encabezado {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 28px;
+}
+h1 {
+  font:
+    500 39px Georgia,
+    serif;
+  color: var(--verde);
+  letter-spacing: -1px;
+  margin: 12px 0;
+}
+.descripcion,
+.autor {
+  font-size: 14px;
+  color: var(--suave);
+  line-height: 1.7;
+}
+.editor,
+.listado {
+  padding: 26px;
+}
+.editor {
+  margin-bottom: 28px;
+}
+h2 {
+  font:
+    500 25px Georgia,
+    serif;
+  color: var(--verde);
+  margin: 0 0 15px;
+}
+.cantidad {
+  font:
+    400 16px Arial,
+    sans-serif;
+  color: var(--suave);
+}
+.fila {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+}
+.acciones {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 26px;
+}
+ul {
+  list-style: none;
+  padding: 0;
+  margin: 20px 0 0;
+}
+li {
+  padding: 22px 0;
+  border-top: 1px solid var(--borde);
+}
+.receta {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  gap: 24px;
+}
+.datos {
+  min-width: 0;
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+h3 {
+  font:
+    500 23px Georgia,
+    serif;
+  color: var(--verde);
+  margin: 0 0 10px;
+}
+.autor {
+  margin: 0 0 8px;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.detalle {
+  color: var(--suave);
+  font-size: 12px;
+  margin: 0 0 16px;
+}
+.inactivo {
+  color: var(--error);
+}
+summary {
+  cursor: pointer;
+  color: var(--verde);
+  font-size: 13px;
+  font-weight: 650;
+}
+h4 {
+  font-size: 14px;
+  margin-bottom: 8px;
+}
+.texto-receta {
+  white-space: pre-wrap;
+  font-size: 14px;
+  line-height: 1.7;
+}
+.acciones-fila {
+  display: flex;
+  gap: 9px;
+  flex-shrink: 0;
+}
+.estado {
+  padding: 30px 0;
+  color: var(--suave);
+}
+@media (max-width: 700px) {
+  .encabezado,
+  .receta {
+    align-items: start;
+    flex-direction: column;
+    gap: 16px;
+  }
+  h1 {
+    font-size: 34px;
+  }
+  .editor,
+  .listado {
+    padding: 22px;
+  }
+  .fila {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+  .acciones-fila {
+    width: 100%;
+    flex-wrap: wrap;
+  }
+  .acciones-fila > *,
+  .acciones > * {
+    flex: 1;
+  }
+}

@@ -1,0 +1,118 @@
+<section class="contenedor pagina-perfil" aria-labelledby="titulo-perfil">
+  <a class="volver" routerLink="/recetas">← Volver a mis recetas</a>
+  <p class="etiqueta">TU ESPACIO PERSONAL</p>
+  <h1 id="titulo-perfil">Mi perfil</h1>
+  <p class="introduccion">Actualizá tus datos y contá un poquito sobre vos.</p>
+  @if (error()) {
+    <p class="mensaje error" role="alert">{{ error() }}</p>
+  }
+  @if (aviso()) {
+    <p class="mensaje informacion" role="status">{{ aviso() }}</p>
+  }
+  @if (cargando()) {
+    <p class="estado" role="status">Cargando tu perfil…</p>
+  } @else if (perfil(); as actual) {
+    <div class="columnas">
+      <section class="tarjeta foto-perfil" aria-labelledby="titulo-foto-perfil">
+        <h2 id="titulo-foto-perfil">Foto de perfil</h2>
+        <div class="retrato">
+          @if (actual.foto && !fotoFallida()) {
+            <img [src]="urlFoto()" alt="Tu foto de perfil" (error)="fotoFallida.set(true)" />
+          } @else {
+            <span class="inicial" aria-hidden="true">{{
+              actual.nombre.trim().charAt(0).toUpperCase()
+            }}</span>
+          }
+        </div>
+        <p class="nombre-perfil">{{ actual.nombre }}</p>
+        <p class="ayuda">Tu foto también aparece en la cabecera.</p>
+        <fieldset [disabled]="ocupado()">
+          <label for="foto-perfil">Elegí una foto</label>
+          <input
+            #selectorFoto
+            id="foto-perfil"
+            type="file"
+            accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp"
+            (change)="elegirFoto($event)"
+            aria-describedby="ayuda-foto"
+          />
+          <p class="ayuda" id="ayuda-foto">JPG, PNG o WEBP. Hasta 5 MB.</p>
+          <div class="acciones-foto">
+            <button class="boton" type="button" (click)="subirFoto()" [disabled]="!archivo()">
+              {{
+                accion() === 'subir'
+                  ? 'Guardando…'
+                  : actual.foto
+                    ? 'Reemplazar foto'
+                    : 'Guardar foto'
+              }}
+            </button>
+            @if (actual.foto) {
+              <button class="boton peligro" type="button" (click)="quitarFoto()">
+                {{ accion() === 'quitar' ? 'Quitando…' : 'Quitar foto' }}
+              </button>
+            }
+          </div>
+        </fieldset>
+      </section>
+      <form
+        class="tarjeta datos-perfil"
+        #formulario="ngForm"
+        (ngSubmit)="guardar(formulario)"
+        novalidate
+        aria-labelledby="titulo-datos-perfil"
+      >
+        <h2 id="titulo-datos-perfil">Datos personales</h2>
+        <fieldset [disabled]="ocupado()">
+          <label for="nombre-perfil">Nombre</label>
+          <input
+            id="nombre-perfil"
+            name="nombre"
+            [(ngModel)]="datos.nombre"
+            required
+            maxlength="100"
+            autocomplete="name"
+          />
+          <label for="email-perfil">Correo electrónico</label>
+          <input
+            id="email-perfil"
+            name="email"
+            type="email"
+            email
+            [(ngModel)]="datos.email"
+            required
+            maxlength="190"
+            autocomplete="email"
+            aria-describedby="ayuda-correo-perfil"
+          />
+          <p class="ayuda" id="ayuda-correo-perfil">
+            Si lo cambiás, usá el nuevo correo la próxima vez que ingreses.
+          </p>
+          <label for="descripcion-perfil">Sobre mí <span class="opcional">(opcional)</span></label>
+          <textarea
+            id="descripcion-perfil"
+            name="descripcion"
+            [(ngModel)]="datos.descripcion"
+            maxlength="500"
+            rows="5"
+            placeholder="Por ejemplo: Me gusta cocinar recetas simples y compartir ideas para todos los días."
+            aria-describedby="ayuda-descripcion"
+          ></textarea>
+          <p class="ayuda contador" id="ayuda-descripcion">
+            {{ datos.descripcion.length }}/500 caracteres
+          </p>
+          <div class="acciones">
+            <button class="boton" type="submit">
+              {{ accion() === 'datos' ? 'Guardando…' : 'Guardar cambios' }}
+            </button>
+            <button class="boton secundario" type="button" (click)="restablecer(formulario)">
+              Restablecer
+            </button>
+          </div>
+        </fieldset>
+      </form>
+    </div>
+  } @else {
+    <button class="boton secundario" type="button" (click)="cargar()">Reintentar</button>
+  }
+</section>

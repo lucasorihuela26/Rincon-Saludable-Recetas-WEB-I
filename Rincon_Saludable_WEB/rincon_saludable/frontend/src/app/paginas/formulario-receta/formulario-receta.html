@@ -1,0 +1,128 @@
+<section class="editor contenedor" aria-labelledby="titulo-formulario">
+  <a class="volver" routerLink="/recetas">← Volver a mis recetas</a>
+  <p class="etiqueta">DEL RECETARIO A TU MESA</p>
+  <h1 id="titulo-formulario">
+    {{ id() === null ? 'Nueva receta' : 'Editar receta' }}
+  </h1>
+  <p class="introduccion">
+    {{
+      id() === null
+        ? 'Anotá una idea rica para volver a prepararla.'
+        : 'Ajustá los detalles de tu receta.'
+    }}
+  </p>
+  @if (cargando()) {
+    <p class="mensaje informacion" role="status">Preparando el formulario…</p>
+  } @else if (errorCarga()) {
+    <div class="tarjeta problema">
+      <p class="mensaje error" role="alert">{{ errorCarga() }}</p>
+      <button class="boton secundario" type="button" (click)="reintentar()">Reintentar</button>
+    </div>
+  } @else if (guardada()) {
+    <div class="tarjeta problema">
+      <p class="mensaje informacion" role="status">Tu receta quedó guardada correctamente.</p>
+      <a class="boton" routerLink="/recetas">Volver a mis recetas</a>
+    </div>
+  } @else if (listo()) {
+    <form
+      class="tarjeta formulario-receta"
+      #formulario="ngForm"
+      (ngSubmit)="guardar(formulario)"
+      novalidate
+    >
+      @if (error()) {
+        <p class="mensaje error" role="alert">{{ error() }}</p>
+      }
+      <fieldset [disabled]="guardando() || fotoOcupada()">
+        <label for="titulo">Nombre de la receta</label>
+        <input
+          id="titulo"
+          name="titulo"
+          [(ngModel)]="datos.titulo"
+          #titulo="ngModel"
+          required
+          maxlength="150"
+          placeholder="Por ejemplo: Ensalada saludable"
+        />
+        @if (titulo.invalid && titulo.touched) {
+          <small class="campo-error">Escribí un título de hasta 150 caracteres.</small>
+        }
+        <div class="fila">
+          <div>
+            <label for="minutos">Tiempo de preparación (minutos)</label
+            ><input
+              id="minutos"
+              type="number"
+              name="minutos"
+              [(ngModel)]="datos.minutos"
+              #minutos="ngModel"
+              required
+              min="1"
+              max="4294967295"
+              step="1"
+              inputmode="numeric"
+            />
+            @if (minutos.invalid && minutos.touched) {
+              <small class="campo-error">Ingresá un tiempo mayor que cero.</small>
+            }
+          </div>
+          <div>
+            <label for="categoria">Categoría <span class="opcional">(opcional)</span></label
+            ><select id="categoria" name="categoria" [(ngModel)]="datos.id_categoria">
+              <option [ngValue]="null">Sin categoría</option>
+              @for (categoria of categorias(); track categoria.id) {
+                <option [ngValue]="categoria.id">{{ categoria.nombre }}</option>
+              }
+            </select>
+          </div>
+        </div>
+        <label for="ingredientes">Ingredientes</label>
+        <textarea
+          id="ingredientes"
+          name="ingredientes"
+          [(ngModel)]="datos.ingredientes"
+          #ingredientes="ngModel"
+          required
+          rows="6"
+          placeholder="Anotá los ingredientes y sus cantidades."
+        ></textarea>
+        @if (ingredientes.invalid && ingredientes.touched) {
+          <small class="campo-error">Completá los ingredientes.</small>
+        }
+        <label for="preparacion">Preparación</label>
+        <textarea
+          id="preparacion"
+          name="preparacion"
+          [(ngModel)]="datos.preparacion"
+          #preparacion="ngModel"
+          required
+          rows="7"
+          placeholder="Explicá los pasos para preparar tu receta."
+        ></textarea>
+        @if (preparacion.invalid && preparacion.touched) {
+          <small class="campo-error">Completá la preparación.</small>
+        }
+        <div class="acciones">
+          <button class="boton" type="submit">
+            {{
+              guardando() ? 'Guardando…' : id() === null ? 'Crear receta' : 'Guardar cambios'
+            }}</button><button class="boton secundario" type="button" routerLink="/recetas">
+            Cancelar
+          </button>
+        </div>
+      </fieldset>
+    </form>
+    @if (id(); as idActual) {
+      <app-foto-receta
+        [idReceta]="idActual"
+        [idUsuario]="idUsuario"
+        [imagenInicial]="imagenActual()"
+        [bloqueado]="guardando()"
+        (ocupacion)="fotoOcupada.set($event)"
+        (cambio)="imagenActual.set($event)"
+      />
+    } @else {
+      <p class="ayuda">Después de crear la receta, podés agregar una foto desde Editar.</p>
+    }
+  }
+</section>
